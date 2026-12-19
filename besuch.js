@@ -246,8 +246,8 @@ async function beTeaser(p,el){if(!Sync||!Sync.user||!BeDB){el.textContent='Nur n
     el.textContent=vs.length?`${vs.length} ${vs.length===1?'Besuch':'Besuche'}${o?` · ${o} offen`:''}`:'Besuchsprotokolle mit Fotos'}catch(e){}}
 // Statuszeile „x noch nicht hochgeladen“
 async function beStat(bid){const el=$('#beStat');if(!el)return;const n=await BE.pending(null,bid),s=BE.state;
-  const t=n?`⏳ ${n} noch nicht hochgeladen`+(s==='offline'||!navigator.onLine?' · offline, wird später übertragen':s==='err'?' · Fehler: '+beE(BE.err)+' (tippen zum Wiederholen)':s==='busy'?' · wird hochgeladen …':'')
-    :s==='err'?'Fehler: '+beE(BE.err)+' (tippen zum Wiederholen)':'✓ Alles hochgeladen';
+  const t=n?`${icIn('clock')} ${n} noch nicht hochgeladen`+(s==='offline'||!navigator.onLine?' · offline, wird später übertragen':s==='err'?' · Fehler: '+beE(BE.err)+' (tippen zum Wiederholen)':s==='busy'?' · wird hochgeladen …':'')
+    :s==='err'?'Fehler: '+beE(BE.err)+' (tippen zum Wiederholen)':icIn('tick')+' Alles hochgeladen';
   el.className='bestat '+(n||s==='err'?(s==='err'?'err':'wait'):'ok');el.innerHTML=t;el.onclick=()=>BE.run()}
 let beSubView=null;
 BE&&BE.on(changed=>{beStat(beSubView&&beSubView.bid);if(changed&&beSubView&&beHash()===beSubView.h&&!$('#beForm'))beSubView.draw()});
@@ -292,10 +292,10 @@ async function beVisit(p,bid,el){
         x+=`<${open?`a href="#/${p.id}/besuch/${bid}/e/${e.id}"`:'div'} class="card bee ${e.art}">
           <div class="beet"><span class="chip art ${e.art}">${BE_ART[e.art]}</span><b>${beE([e.gewerk,e.firma].filter(Boolean).join(' · ')||'–')}</b>${e.dirty?'<span class="muted" title="noch nicht hochgeladen">⏳</span>':''}</div>
           ${meta?`<div class="muted">${meta}</div>`:''}${e.beschreibung?`<div class="bed">${beE(e.beschreibung)}</div>`:''}
-          ${ps.length?`<div class="thumbs">${ps.map(q=>q.data?`<img src="data:image/jpeg;base64,${q.data}" alt="">`:'<span class="thx">📷</span>').join('')}</div>`:''}</${open?'a':'div'}>`}}
-    if(open)x+=`<div class="row"><button class="pri fertig" id="beDone">✓ Besuch abschließen (Fertig)</button></div>
+          ${ps.length?`<div class="thumbs">${ps.map(q=>q.data?`<img src="data:image/jpeg;base64,${q.data}" alt="">`:'<span class="thx">'+IC.cam+'</span>').join('')}</div>`:''}</${open?'a':'div'}>`}}
+    if(open)x+=`<div class="row"><button class="pri fertig" id="beDone">${icIn('tick')} Besuch abschließen (Fertig)</button></div>
       <div class="row"><button class="del" id="beDelV">Besuch löschen</button></div>`;
-    else x+=`<div class="row"><button class="pri" id="bePdf">📄 PDF-Protokoll teilen / herunterladen</button></div>
+    else x+=`<div class="row"><button class="pri" id="bePdf">${icIn('doc')} PDF-Protokoll teilen / herunterladen</button></div>
       ${v.wantFertig?'<div class="row"><button class="sec" id="beUndo">Abschluss zurücknehmen</button></div>':''}`;
     el.innerHTML=x;beStat(bid);
     const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
@@ -379,7 +379,7 @@ async function beEntry(p,bid,eid,el){
     <div class="bx" data-art="technik"><label class="chk"><input type="checkbox" name="dringend"> Dringend – die Baustelle hängt davon ab</label></div>
     </div>
     <div class="card"><b>Fotos</b><div id="beTh" class="thumbs edit"></div>
-      <label class="addfoto">📷 Fotos hinzufügen<input type="file" id="beFile" accept="image/*" multiple></label><div class="muted" id="beFm">Kamera oder Mediathek, auch mehrere auf einmal (z. B. Screenshots aus Notability).</div></div>
+      <label class="addfoto">${icIn('cam')} Fotos hinzufügen<input type="file" id="beFile" accept="image/*" multiple></label><div class="muted" id="beFm">Kamera oder Mediathek, auch mehrere auf einmal (z. B. Screenshots aus Notability).</div></div>
     <p class="msg err" id="beErr"></p>
     <div class="row"><button type="button" class="sec" id="beCancel">Abbrechen</button><button type="submit" class="pri" id="beSave">Speichern</button></div>
     ${old?'<div class="row"><button type="button" class="del" id="beDelE">Eintrag löschen</button></div>':''}
@@ -392,7 +392,7 @@ async function beEntry(p,bid,eid,el){
   const sync=()=>{const a=f.art.value;f.querySelectorAll('.bx').forEach(b=>b.hidden=b.dataset.art!==a);
     $('#beBl').textContent=a==='technik'?'Frage':a==='nachtrag'?'Was genau soll gemacht werden?':'Beschreibung'};sync();
   f.addEventListener('input',()=>{dirty=true;$('#beErr').textContent=''});f.addEventListener('change',e=>{dirty=true;if(e.target.name==='art')sync()});
-  const thumbs=()=>{$('#beTh').innerHTML=fotos.map((q,i)=>`<span class="th">${q.data?`<img src="data:image/jpeg;base64,${q.data}" alt="">`:'<span class="thx">📷</span>'}<button type="button" data-i="${i}" aria-label="Foto entfernen">✕</button></span>`).join('');
+  const thumbs=()=>{$('#beTh').innerHTML=fotos.map((q,i)=>`<span class="th">${q.data?`<img src="data:image/jpeg;base64,${q.data}" alt="">`:'<span class="thx">'+IC.cam+'</span>'}<button type="button" data-i="${i}" aria-label="Foto entfernen">✕</button></span>`).join('');
     $('#beTh').querySelectorAll('button').forEach(b=>b.onclick=()=>{const[q]=fotos.splice(+b.dataset.i,1);if(!q.isNew)removed.push(q);dirty=true;thumbs()})};
   BE.ensureFotos(fotos).then(()=>{if($('#beForm')===f)thumbs()});thumbs();
   $('#beFile').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;busy++;dirty=true;const m=$('#beFm');

@@ -13,7 +13,7 @@ const EL_PUNKTE=[
   {k:'einfahrt',t:'Außenlampe Einfahrt, Parkplatz & Terrasse'},
   {k:'klingel',t:'Klingelanlage'}];
 const GEWERK_LISTEN=[
-  {id:'el',slug:'elektro',title:'Offene Elektroarbeiten',icon:'⚡',
+  {id:'el',slug:'elektro',title:'Offene Elektroarbeiten',icon:'⚡',ic:'bolt',farbe:'gelb',
    // Für welche Bauvorhaben die Kachel erscheint: Projekt-id oder Name/Adresse (VBW 6 = Vogt-Bornkast-Weg 6)
    match:{ids:['muy4fkwc'],re:/\bvbw\b|vogt.?bornkast|vauban/i},
    gruppen:[1,2,3,4].map(h=>({k:'h'+h,t:'Haus '+h,punkte:h===4?[...EL_PUNKTE,{k:'regen',t:'Regenwasserpumpe anschließen'}]:EL_PUNKTE}))}];
@@ -29,15 +29,15 @@ function glProg(L,p,g){const its=g?glItems(L,g):L.gruppen.flatMap(x=>glItems(L,x
 const glFor=p=>GEWERK_LISTEN.filter(L=>(p.lists||[]).includes(L.id)||L.match.ids.includes(p.id)||L.match.re.test(p.name+' '+(p.addr||'')));
 const glBySlug=s=>GEWERK_LISTEN.find(L=>L.slug===s);
 function glTiles(p){return glFor(p).map(L=>{const g=glProg(L,p);
-  return`<a class="card tile" href="#/${p.id}/liste/${L.slug}"><span class="ti">${L.icon}</span><span class="tx"><b>${esc(L.title)}</b><span class="muted">${L.gruppen.map(x=>{const q=glProg(L,p,x);return`${esc(x.t)}: ${q.d}/${q.n}`}).join(' · ')}</span>
+  return`<a class="card tile" href="#/${p.id}/liste/${L.slug}">${L.ic?icTile(L.ic,L.farbe||"gelb"):`<span class="ti">${L.icon}</span>`}<span class="tx"><b>${esc(L.title)}</b><span class="muted">${L.gruppen.map(x=>{const q=glProg(L,p,x);return`${esc(x.t)}: ${q.d}/${q.n}`}).join(' · ')}</span>
     <span class="muted">${g.d} von ${g.n} erledigt (${g.pc} %)</span><span class="bar"><i style="width:${g.pc}%"></i></span></span></a>`}).join('')}
 let glHide=false;const glOpen={};
 function glView(p,L,el){
   $('#title').textContent=p.name;backTo('‹ Übersicht','#/'+p.id);
   const g=glProg(L,p);
-  let h=`<div class="card"><b>${L.icon} ${esc(L.title)}</b><div class="muted">${esc(p.name)}${p.addr?' · '+esc(p.addr):''}</div>
+  let h=`<div class="card"><b>${L.ic?icIn(L.ic):L.icon} ${esc(L.title)}</b><div class="muted">${esc(p.name)}${p.addr?' · '+esc(p.addr):''}</div>
   <div style="margin-top:6px"><b>${g.d} von ${g.n} erledigt (${g.pc} %)</b></div><div class="bar"><i style="width:${g.pc}%"></i></div></div>
-  <div class="tools"><button id="glTg">${glHide?'Alle anzeigen':'Erledigte ausblenden'}</button><button id="glPdf">📄 Als PDF senden</button></div>`;
+  <div class="tools"><button id="glTg">${glHide?'Alle anzeigen':'Erledigte ausblenden'}</button><button id="glPdf">${icIn('doc')} Als PDF senden</button></div>`;
   for(const x of L.gruppen){const q=glProg(L,p,x),key=p.id+L.id+x.k,open=glOpen[key]!==false;
     h+=`<details class="sec ${q.d===q.n?'done-sec':''}" data-k="${key}" ${open?'open':''}><summary><span>${esc(x.t)}</span><span class="muted">${q.d}/${q.n}</span></summary>`;
     for(const r of glRows(L,x)){

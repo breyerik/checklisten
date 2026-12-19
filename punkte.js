@@ -55,14 +55,14 @@ async function opView(p,el){
   const h=beHash();let items=[],sig='';const hn=p?opHausN(p):Math.max(0,...st.projects.map(opHausN));
   if(!hn&&opSt.sort==='haus')opSt.sort='neu';if(!hn)opSt.haus='';
   el.innerHTML=`<div class="row" style="margin:0 0 10px"><button class="pri" id="opNew">+ Neuer Punkt (E-Mail / Telefon)</button></div>
-    <div id="beStat" class="bestat"></div><div id="opMiss" class="bestat wait" hidden>⚠️ Auf dem Server ist „Offene Punkte“ noch nicht eingerichtet. Änderungen bleiben vorerst nur auf diesem Gerät.</div>
+    <div id="beStat" class="bestat"></div><div id="opMiss" class="bestat wait" hidden>${icIn('warn')} Auf dem Server ist „Offene Punkte“ noch nicht eingerichtet. Änderungen bleiben vorerst nur auf diesem Gerät.</div>
     <div class="seg" id="opSeg"></div>
     <div class="opf"><select id="opSort" aria-label="Sortierung">
       <option value="neu">Neueste zuerst</option><option value="alt">Älteste zuerst</option>
       <option value="gewerk">Nach Gewerk</option><option value="firma">Nach Firma</option><option value="frist">Nach Frist</option>${hn?'<option value="haus">Nach Haus</option>':''}${pid?'':'<option value="bv">Nach Bauvorhaben</option>'}</select>
       <input id="opQ" type="search" placeholder="Suchen" autocomplete="off"></div>
     <div class="opf"><select id="opGw" aria-label="Gewerk"></select><select id="opFi" aria-label="Firma"></select>${pid?'':'<select id="opBv" aria-label="Bauvorhaben"></select>'}${hn?'<select id="opHs" aria-label="Haus"></select>':''}</div>
-    <div class="row oppdf"><button class="sec" id="opPdf" type="button">📄 PDF exportieren</button></div>
+    <div class="row oppdf"><button class="sec" id="opPdf" type="button">${icIn('doc')} PDF exportieren</button></div>
     <div id="opList"></div>${p?`<div class="opf ophn"><label>Häuser / Wohneinheiten in diesem BV<select id="opHn">${[0,...Array.from({length:OP_HMAX-1},(_,i)=>i+2)].map(k=>`<option value="${k}"${k===hn?' selected':''}>${k?k:'keine'}</option>`).join('')}</select></label></div>`:''}`;
   const seg=$('#opSeg'),sort=$('#opSort'),q=$('#opQ');sort.value=opSt.sort;q.value=opSt.q;
   const uniq=a=>[...new Set(a.map(s=>String(s||'').trim()).filter(Boolean))].sort(opCmp);
@@ -83,20 +83,20 @@ async function opView(p,el){
       <div class="opb" data-edit="${x.id}"><div class="beet"><b>${beE(title)}</b>${x.haus?`<span class="chip haus">Haus ${x.haus}</span>`:''}<span class="chip art q${x.quelle}">${OP_Q[x.quelle]||x.quelle}</span>${x.dirty?'<span class="muted" title="noch nicht hochgeladen">⏳</span>':''}</div>
       <div class="muted">${meta}</div>${x.beschreibung?`<div class="bed">${beE(x.beschreibung)}</div>`:''}
       ${x.frist?`<span class="chip fr ${late?'late':''}">Frist ${beDate(x.frist)}</span> `:''}${x.rueckmeldung_am&&!done?`<span class="chip rm">Firma meldet erledigt am ${beDate(x.rueckmeldung_am)} – prüfen</span>`:''}
-      ${x.notiz?`<div class="opn">📝 ${beE(x.notiz)}</div>`:''}
-      ${done?`<div class="opd">✓ erledigt am ${beDate(x.erledigt_am)}${x.erledigt_von?' · '+beE(x.erledigt_von):''}</div>`:''}
-      ${x.fotos.length?`<div class="thumbs">${x.fotos.map(f=>f.data?`<img src="data:image/jpeg;base64,${f.data}" alt="">`:'<span class="thx">📷</span>').join('')}</div>`:''}</div></div>`};
+      ${x.notiz?`<div class="opn">${icIn('note')} ${beE(x.notiz)}</div>`:''}
+      ${done?`<div class="opd">${icIn('tick')} erledigt am ${beDate(x.erledigt_am)}${x.erledigt_von?' · '+beE(x.erledigt_von):''}</div>`:''}
+      ${x.fotos.length?`<div class="thumbs">${x.fotos.map(f=>f.data?`<img src="data:image/jpeg;base64,${f.data}" alt="">`:'<span class="thx">'+IC.cam+'</span>').join('')}</div>`:''}</div></div>`};
   const drawList=()=>{const all=items,c={offen:all.filter(x=>!opIsDone(x)).length};c.erledigt=all.length-c.offen;c.alle=all.length;
     seg.innerHTML=[['offen','Offen'],['erledigt','Erledigt'],['alle','Alle']].map(([k,l])=>`<label><input type="radio" name="opShow" value="${k}"${opSt.show===k?' checked':''}><span>${l} (${c[k]})</span></label>`).join('');
     seg.querySelectorAll('input').forEach(i=>i.onchange=()=>{opSt.show=i.value;drawList()});
     const rows=filtered().sort(sorter()),grp={gewerk:x=>x.gewerk||'Ohne Gewerk',firma:x=>x.firma||'Ohne Firma',bv:x=>x.bv,haus:x=>x.haus?'Haus '+x.haus:'Ohne Haus'}[opSt.sort];
     let x='';
     if(!rows.length)x=`<div class="empty">${!all.length?'Noch keine offenen Punkte.<br>Sie entstehen automatisch aus den Besuchsprotokollen – oder tippe auf „+ Neuer Punkt“, wenn du etwas per E-Mail oder Telefon bekommen hast.'
-      :opSt.show==='offen'&&c.offen===0?'Alles erledigt 🎉':'Keine Punkte für diesen Filter.'}</div>`;
+      :opSt.show==='offen'&&c.offen===0?icIn('okc')+' Alles erledigt':'Keine Punkte für diesen Filter.'}</div>`;
     let cur=null;for(const r of rows){if(grp){const g=grp(r);if(g!==cur){cur=g;x+=`<div class="beg">${beE(g)} <span class="muted">(${rows.filter(y=>grp(y)===g).length})</span></div>`}}x+=card(r)}
     if(opSt.show==='offen'&&rows.length>1)x+=`<div class="row"><button class="sec" id="opAll">Alle ${rows.length} angezeigten als erledigt markieren</button></div>`;
     $('#opList').innerHTML=x;
-    const pb=$('#opPdf');if(pb){pb.textContent=`📄 PDF exportieren (${rows.length} ${rows.length===1?'Punkt':'Punkte'})`;pb.disabled=!rows.length;
+    const pb=$('#opPdf');if(pb){pb.innerHTML=`${icIn('doc')} PDF exportieren (${rows.length} ${rows.length===1?'Punkt':'Punkte'})`;pb.disabled=!rows.length;
       pb.onclick=()=>{const fl=[['Status',{offen:'Offen',erledigt:'Erledigt',alle:'Alle'}[opSt.show]]];
         if(opSt.gewerk)fl.push(['Gewerk',opSt.gewerk]);if(opSt.firma)fl.push(['Firma',opSt.firma]);if(opSt.bv)fl.push(['Bauvorhaben',opSt.bv]);
         if(opSt.haus)fl.push(['Haus',opSt.haus==='0'?'Ohne Haus':'Haus '+opSt.haus]);if(opSt.q.trim())fl.push(['Suche',`„${opSt.q.trim()}“`]);
@@ -153,7 +153,7 @@ async function opEdit(it,p,items,redraw){
       <label>Erledigt (geprüft) am <span class="muted">– leer = noch offen</span><input type="date" name="erledigt_am" value="${v('erledigt_am')}"></label>
       ${it&&it.erledigt_von?`<div class="muted">Abgehakt von ${beE(it.erledigt_von)}</div>`:''}</div>
     ${ro?'':`<div class="card"><b>Fotos</b> <span class="muted">(optional, bis zu ${OP_MAXFOTOS})</span><div id="opTh" class="thumbs edit"></div>
-      <label class="addfoto" id="opAddF">📷 Foto hinzufügen<input type="file" id="opFile" accept="image/*" multiple></label><div class="muted" id="opFm"></div></div>`}
+      <label class="addfoto" id="opAddF">${icIn('cam')} Foto hinzufügen<input type="file" id="opFile" accept="image/*" multiple></label><div class="muted" id="opFm"></div></div>`}
     <p class="msg err" id="opErr"></p>
     <div class="row"><button type="button" class="sec" id="opCancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
     ${it&&it.manual?'<div class="row"><button type="button" class="del" id="opDel">Punkt löschen</button></div>':''}
@@ -163,7 +163,7 @@ async function opEdit(it,p,items,redraw){
   if(f.quelle){al();f.addEventListener('change',e=>{if(e.target.name==='quelle')al()})}
   if(f.pid)f.pid.addEventListener('change',()=>{const c=f.haus?+f.haus.value:h0;$d('#opHaus').innerHTML=opHausSeg(opHausN(opProj(f.pid.value)),c)});
   const thumbs=()=>{const t=$d('#opTh');if(!t)return;
-    t.innerHTML=fotos.map((q,i)=>`<span class="th">${q.data?`<img src="data:image/jpeg;base64,${q.data}" alt="">`:'<span class="thx">📷</span>'}<button type="button" data-i="${i}" aria-label="Foto entfernen">✕</button></span>`).join('');
+    t.innerHTML=fotos.map((q,i)=>`<span class="th">${q.data?`<img src="data:image/jpeg;base64,${q.data}" alt="">`:'<span class="thx">'+IC.cam+'</span>'}<button type="button" data-i="${i}" aria-label="Foto entfernen">✕</button></span>`).join('');
     t.querySelectorAll('button').forEach(b=>b.onclick=()=>{const[q]=fotos.splice(+b.dataset.i,1);if(!q.isNew)removed.push(q);thumbs()});
     const a=$d('#opAddF');if(a)a.hidden=fotos.length>=OP_MAXFOTOS};
   if(!ro){BE.ensurePfotos(fotos).then(()=>{if(d.open)thumbs()});thumbs();

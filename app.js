@@ -18,11 +18,11 @@ function backTo(label,hash){const b=$('#back');b.textContent=label;b.style.visib
 function hub(p){
   $('#title').textContent=p.name;backTo('‹ Projekte','');const g=prog(p);
   main.innerHTML=`${p.addr?`<div class="muted hubaddr">${esc(p.addr)}</div>`:''}
-  <a class="card tile" href="#/${p.id}/check"><span class="ti">☑︎</span><span class="tx"><b>Checkliste</b><span class="muted">${TEMPLATES[p.tpl].title}</span>
+  <a class="card tile" href="#/${p.id}/check">${icTile("check","blau")}<span class="tx"><b>Checkliste</b><span class="muted">${TEMPLATES[p.tpl].title}</span>
     <span class="muted">${g.d} von ${g.n} erledigt (${g.pc} %)</span><span class="bar"><i style="width:${g.pc}%"></i></span></span></a>
-  <a class="card tile" href="#/${p.id}/plan"><span class="ti">📅</span><span class="tx"><b>Bauzeitenplan</b><span class="muted">${esc(bzpTeaser(p))}</span></span></a>
-  <a class="card tile" href="#/${p.id}/besuche"><span class="ti">📷</span><span class="tx"><b>Besuche</b><span class="muted" id="beTeaser">Besuchsprotokolle mit Fotos</span></span></a>
-  <a class="card tile" href="#/${p.id}/offene"><span class="ti">✅</span><span class="tx"><b>Offene Punkte</b><span class="muted" id="opTeaser">Abhakliste aus Besuchen, E-Mail und Telefon</span></span></a>${glTiles(p)}`;
+  <a class="card tile" href="#/${p.id}/plan">${icTile("cal","orange")}<span class="tx"><b>Bauzeitenplan</b><span class="muted">${esc(bzpTeaser(p))}</span></span></a>
+  <a class="card tile" href="#/${p.id}/besuche">${icTile("cam","lila")}<span class="tx"><b>Besuche</b><span class="muted" id="beTeaser">Besuchsprotokolle mit Fotos</span></span></a>
+  <a class="card tile" href="#/${p.id}/offene">${icTile("list","gruen")}<span class="tx"><b>Offene Punkte</b><span class="muted" id="opTeaser">Abhakliste aus Besuchen, E-Mail und Telefon</span></span></a>${glTiles(p)}`;
   beTeaser(p,$('#beTeaser'));opTeaser(p,$('#opTeaser'));
 }
 function preise(){$('#title').textContent='Preisdatenbank';backTo('‹ Projekte','');prView(main)}
@@ -31,12 +31,12 @@ function list(){
   $('#title').textContent='Bauleitung';$('#back').style.visibility='hidden';
   let h=st.projects.length?'<div class="sech">Bauvorhaben</div>':'<div class="empty">Noch kein Bauvorhaben angelegt.<br>Tippe auf „+ Neues Bauvorhaben“.</div>';
   for(const p of st.projects){const g=prog(p);
-    h+=`<div class="card proj"><span class="pgi">🏗️</span><a class="info" href="#/${p.id}" style="color:inherit;text-decoration:none"><b>${esc(p.name)}</b>
+    h+=`<div class="card proj">${icRing(g.pc)}<a class="info" href="#/${p.id}" style="color:inherit;text-decoration:none"><b>${esc(p.name)}</b>
     <div class="muted">${p.addr?esc(p.addr)+' · ':''}${TEMPLATES[p.tpl].title}</div>
-    <div class="muted">${g.d} von ${g.n} erledigt (${g.pc} %)</div><div class="bar"><i style="width:${g.pc}%"></i></div></a>
+    <div class="muted">${g.d} von ${g.n} erledigt</div><div class="bar"><i style="width:${g.pc}%"></i></div></a>
     <button class="del" data-del="${p.id}">Löschen</button></div>`}
-  h+=`<div class="sech">Übergreifend</div><a class="card tile prtile" href="#/offene"><span class="ti">✅</span><span class="tx"><b>Offene Punkte</b><span class="muted" id="opTeaserAll">Alle Bauvorhaben</span></span><span class="chev">›</span></a>`;
-  h+=`<a class="card tile prtile" href="#/preise"><span class="ti">💶</span><span class="tx"><b>Preisdatenbank</b><span class="muted">${esc(prTeaser())}</span></span><span class="chev">›</span></a>`;
+  h+=`<div class="sech">Übergreifend</div><a class="card tile prtile" href="#/offene">${icTile("list","gruen")}<span class="tx"><b>Offene Punkte</b><span class="muted" id="opTeaserAll">Alle Bauvorhaben</span></span><span class="chev">›</span></a>`;
+  h+=`<a class="card tile prtile" href="#/preise">${icTile("euro","petrol")}<span class="tx"><b>Preisdatenbank</b><span class="muted">${esc(prTeaser())}</span></span><span class="chev">›</span></a>`;
   main.innerHTML=h+'<div class="tools bk"><button id="bkSave">Sichern</button><button id="bkLoad">Wiederherstellen</button></div><button class="fab" id="add">+ Neues Bauvorhaben</button>';
   opTeaser(null,$('#opTeaserAll'));
   $('#bkSave').onclick=async()=>{const r=await shareOrDownload(makeBackup(st),backupName());if(r==='downloaded')alert('Die Sicherung wurde heruntergeladen.')};
@@ -50,7 +50,7 @@ function detail(p){
   const g=prog(p);
   let h=`<div class="card"><div class="muted">${p.addr?esc(p.addr)+'<br>':''}${TEMPLATES[p.tpl].title}</div>
   <div style="margin-top:6px"><b>${g.d} von ${g.n} erledigt (${g.pc} %)</b></div><div class="bar"><i style="width:${g.pc}%"></i></div>
-  ${g.d===g.n?'<p>✅ Checkliste komplett. Du kannst das Bauvorhaben jetzt in der Übersicht löschen.</p>':''}</div>
+  ${g.d===g.n?'<p>'+icIn('okc')+' Checkliste komplett. Du kannst das Bauvorhaben jetzt in der Übersicht löschen.</p>':''}</div>
   <div class="tools"><button id="tg">${hideDone?'Alle anzeigen':'Erledigte ausblenden'}</button><button id="ex">Alle aufklappen</button></div>`;
   TEMPLATES[p.tpl].sections.forEach((s,si)=>{
     const its=s.items.filter(i=>!i.header),d=its.filter(i=>p.done[i.id]).length;

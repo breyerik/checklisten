@@ -80,7 +80,7 @@ const Sync=typeof window==='undefined'?null:(()=>{
     err:'Sync-Fehler · tippen für Details',relogin:'Bitte neu anmelden',pending:'Änderungen werden übertragen …'};
   function set(s,d=''){status=s;detail=d;const el=$('#sync');if(!el)return;
     el.hidden=!on;el.className='sync '+s;
-    el.textContent='☁︎ '+txt[s]+(s==='ok'&&ss.lastAt?' · '+new Date(ss.lastAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'')+(ss.session&&s!=='off'?' · '+ss.session.user.email:'');}
+    el.textContent=' '+txt[s]+(s==='ok'&&ss.lastAt?' · '+new Date(ss.lastAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'')+(ss.session&&s!=='off'?' · '+ss.session.user.email:'');el.insertAdjacentHTML('afterbegin',icIn('cloud'));}
   const offline=e=>!navigator.onLine||(e instanceof TypeError);
   // Auswahl beim ersten Anmelden, wenn Gerät und Cloud Daten haben
   function choose(nl,nr){return new Promise(res=>{const d=$('#choice');

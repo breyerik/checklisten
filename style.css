@@ -200,3 +200,84 @@ dialog a{color:var(--acc)}
 .prf{top:calc(env(safe-area-inset-top) + 100px)}
 .opf select{font-size:15px;padding-left:10px;padding-right:24px;background-position:right 8px center}
 .row.oppdf{margin:0 0 10px}.row.oppdf button{font-size:16px}.row.oppdf button:disabled{opacity:.5}
+
+/* ================================================================
+   Entwurf „Farbe“: Akzentblau, farbige Symbolfelder, Fortschrittsring,
+   Dunkelmodus (folgt der Geräte-Einstellung). Nur Optik.
+   ================================================================ */
+:root{color-scheme:light dark;
+  --acc:#1f5fbf;--accfill:#1f5fbf;--acctx:#174a96;--accbg:#e6effb;--track:#e9e8e4;--barbg:rgba(255,255,255,.94);
+  --c-blau:#1f5fbf;--c-orange:#c96a12;--c-lila:#7448c2;--c-gruen:#23804a;--c-petrol:#0f7f86;--c-gelb:#a67a00}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#ececee;--ink2:#a3a6ad;--line:#2b2d33;--line2:#3b3e45;--bg:#101114;--paper:#1a1b1f;--hover:#25272c;
+  --acc:#7fb0ff;--accfill:#3577e0;--acctx:#a9c9ff;--accbg:#17294a;--ok:#62c98f;--okbg:#14331f;--warn:#f1c463;--warnbg:#3a2e10;--bad:#ff8a7d;--badbg:#45201c;
+  --track:#2e3036;--barbg:rgba(22,23,26,.92);
+  --c-blau:#7fb0ff;--c-orange:#ffa860;--c-lila:#b79cff;--c-gruen:#62c98f;--c-petrol:#4fd0d6;--c-gelb:#f1c463}}
+/* Flächen und Text durchgängig über Variablen (für den Dunkelmodus) */
+#bar{background:var(--barbg)}
+dialog{background:var(--paper)}
+.item input,.opck,.pick,.seg input:checked+span{background-color:var(--paper)}
+.pick{color:var(--ink)}.pick.cur{border-color:var(--accfill);background:var(--accbg)}
+.item,.grp,.bzf{border-top-color:var(--line)}
+.seg{background:var(--track)}.bar{background:var(--track)}
+.thumbs img,.thx{background:var(--hover)}
+.radio,.beform .chk,.glh{color:var(--ink)!important}
+.opn,.opf.ophn label,.prp small,.sync.off{color:var(--ink2)}
+.msg{color:var(--acc)}.msg.err{color:var(--bad)}
+.glh.gldone{color:var(--ok)}
+.chip.st.offen,.chip.art.technik{color:var(--acctx)}
+.chip.art.mangel{color:var(--bad)}
+.chip.art.qbesuch{background:var(--hover);color:var(--ink)}
+.chip.haus{background:var(--accfill);color:#fff}
+.bzr.past{color:var(--ink2);opacity:.6}
+.tile:after,.bev .chev{color:var(--ink2);opacity:.55}
+.optoast{background:#2f3035}
+@media (prefers-color-scheme:dark){
+  .chip.art.qemail{background:#2b2140;color:#c9b3ff}
+  dialog{box-shadow:0 12px 40px rgba(0,0,0,.6);border:1px solid var(--line)}
+  .fab{box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .opf select,.prf select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a3a6ad' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")}
+}
+/* Akzentfarbe statt Schwarz */
+.pri,.fab{background:var(--accfill);color:#fff}
+.row .fertig{background:var(--ok);color:#fff}
+@media (prefers-color-scheme:dark){.row .fertig{color:#0c1f14}}
+.item input:checked,.opck:checked{background-color:var(--accfill);border-color:var(--accfill)}
+.bar i{background:var(--accfill)}
+.hdrbtn{color:var(--acc)}
+.tools button{color:var(--acc)}
+.seg input:checked+span{color:var(--acc)}
+input:focus,select:focus,textarea:focus{outline-color:var(--accfill)}
+.bzr.next{box-shadow:inset 3px 0 0 var(--warn)}
+.prp{color:var(--acc)}
+/* Symbolfelder in Farbe */
+.tile .ti{color:var(--c,var(--ink2));background:var(--hover);border-radius:11px;width:44px;height:44px}
+@supports (background:color-mix(in srgb,red 10%,transparent)){.tile .ti[class*="ic-"]{background:color-mix(in srgb,var(--c) 14%,transparent)}}
+.ic-blau{--c:var(--c-blau)}.ic-orange{--c:var(--c-orange)}.ic-lila{--c:var(--c-lila)}.ic-gruen{--c:var(--c-gruen)}.ic-petrol{--c:var(--c-petrol)}.ic-gelb{--c:var(--c-gelb)}
+.tile .ti svg{display:block}
+/* Fortschrittsring auf der Bauvorhaben-Karte */
+.ring{position:relative;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.ring svg{position:absolute;inset:0}
+.ring circle{fill:none;stroke-width:4}.ring .rb{stroke:var(--track)}.ring .rf{stroke:var(--accfill);stroke-linecap:round}
+.ring.full .rf{stroke:var(--ok)}
+.ring b{position:relative;display:block!important;font-size:11px!important;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ring b small{font-size:8px;font-weight:600;color:var(--ink2);margin-left:1px}
+.proj .bar{display:none}
+.proj{gap:14px}
+/* Karten: etwas weicher, mit feinem Schatten im hellen Modus */
+.card,details.sec{border-radius:14px}
+@media (prefers-color-scheme:light){.card,details.sec{box-shadow:0 1px 2px rgba(20,30,50,.04)}}
+.row button,.tools button{border-radius:11px}
+.ring.full b small{display:none}
+.proj .del{padding:8px 10px;font-size:13px}
+.card{background:var(--paper)}
+/* Kleine Symbole in Textzeilen und Buttons */
+.ii{display:inline-flex;vertical-align:-.18em;margin-right:.15em}.ii svg{width:1.1em;height:1.1em;stroke-width:2}
+.thx{color:var(--ink2)}
+.empty .ii{color:var(--ok)}
+/* Status-Chip im Bauzeitenplan: Farbe aus dem Plan, im Dunkelmodus aufgehellt */
+.bzr .chip{color:var(--cf,var(--ink2));border-color:currentColor}
+@media (prefers-color-scheme:dark){@supports (color:color-mix(in srgb,red,white)){.bzr .chip{color:color-mix(in srgb,var(--cf,#999) 55%,#fff)}}}
+.bzr.past .chip{opacity:1}
+.bzr .bzt small{color:var(--warn)}
+.prf select{-webkit-appearance:none;appearance:none}

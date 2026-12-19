@@ -132,7 +132,7 @@ async function bzpView(p,el){
     for(const x of rows){if(bzpHidePast&&x.past)continue;
       if(x.firma!==last){h+=`<div class="bzf">${esc(x.firma)}</div>`;last=x.firma}
       const st=x.farbe&&lg[x.farbe];
-      h+=`<div class="bzr ${x.past?'past':''} ${x.next?'next':''}"><span class="bzl">${esc(x.leistung)}${st?` <i class="chip" style="color:${x.farbe};border-color:${x.farbe}">${esc(st)}</i>`:''}</span>
+      h+=`<div class="bzr ${x.past?'past':''} ${x.next?'next':''}"><span class="bzl">${esc(x.leistung)}${st?` <i class="chip" style="--cf:${x.farbe}">${esc(st)}</i>`:''}</span>
         <span class="bzt">${x.next?'<small>Nächster Termin</small>':''}${esc(bzpFmt(x.termin))}</span></div>`}
     h+='</div>'}
   el.innerHTML=h;
